@@ -11,9 +11,10 @@ Do state:
 - Period dates are stored locally by the app.
 - Period data is not used for ad targeting.
 - Internet access is used for ads.
-- Banner ads may appear on Home, Calendar, History, Reminders, and Settings.
+- Banner ads may appear on Home, Calendar, History, Reminders, and Settings, including between Settings cards.
 - Notification permission is used for local reminders.
 - Optional app lock uses local device security only.
 - Users can export data and delete local app data.
+- The app does not request location, contacts, camera, microphone, SMS, phone, calendar, storage, or health permissions.
 
 Do not claim medical accuracy, fertility prediction, pregnancy prevention, contraception, diagnosis, or treatment.
