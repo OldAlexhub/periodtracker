@@ -1,0 +1,1 @@
+First release of My Period: Tracker with private local period logging, estimated period windows, cycle history, local reminders, optional app lock, export, delete data controls, and respectful ads.

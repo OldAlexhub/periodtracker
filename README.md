@@ -1,97 +1,131 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# My Period: Tracker
 
-# Getting Started
+My Period: Tracker is a bare React Native Android app for private period predictions. It helps users log period start and end dates, estimate the next likely period window, view cycle history, and schedule private local reminders.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+The app is free with ads. Internet permission is used for Google AdMob advertising. Period data is stored locally on the device and is not used for ad targeting.
 
-## Step 1: Start Metro
+## Features
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- Period start and end logging
+- Estimated next period date and estimated window
+- Current cycle day
+- Cycle history
+- Local reminders with private wording
+- Optional local app lock with device security
+- JSON export through the Android share sheet
+- Delete all local data
+- Privacy, disclaimer, and About screens
+- Conservative AdMob placement
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Privacy Model
+
+No login is required. There is no backend, no cloud sync, no community, and no third-party analytics in version 1. Period dates, settings, reminder preferences, and app lock preference are stored locally with AsyncStorage.
+
+The app is free and supported by ads. Google Mobile Ads may process device identifiers, advertising ID, approximate location, app interactions, diagnostics, or similar data depending on provider configuration. The app does not send period history to a backend and does not use period data for ad targeting.
+
+## AdMob Setup
+
+Production AdMob IDs are in `src/ads/adConfig.ts`.
+
+- Android app ID: `ca-app-pub-7831002909037560~6791701253`
+- Banner: `ca-app-pub-7831002909037560/9583561721`
+- Interstitial: `ca-app-pub-7831002909037560/6769731515`
+- Native: `ca-app-pub-7831002909037560/8270480058`
+
+Debug builds use Google test ad unit IDs through `__DEV__`. Release builds use the production IDs. The Android app ID is declared in `android/app/src/main/AndroidManifest.xml`.
+
+Allowed ad placements:
+
+- Banner below the Home disclaimer section
+- Banner at the bottom of Calendar
+- Banner at the top of History
+- Banner at the bottom of Reminders
+- Banners at the top of Settings, between Settings cards, and near the bottom of Settings
+- Interstitial only after closing the neutral About section
+
+Blocked ad placements:
+
+- Onboarding
+- Period logging
+- Export
+- Delete confirmation
+- Privacy
+- Disclaimer
+- App lock
+- Any modal, confirmation, or critical action where an ad could cause accidental taps
+
+Interstitial rules are implemented in `src/ads/interstitialManager.ts`: no launch ad, no sensitive flow ad, one interstitial per session, at least three minutes between attempts, and silent failure when unavailable.
+
+## Safe Area Notes
+
+The root app uses `SafeAreaProvider`. Shared screen and ad components use safe area insets so content, bottom tabs, sticky controls, and banner ads stay above Android gesture navigation and 3-button navigation.
+
+Key files:
+
+- `src/components/Screen.tsx`
+- `src/components/SafeAdContainer.tsx`
+- `src/navigation/AppNavigator.tsx`
+
+If the app navbar, bottom tabs, banner ads, sticky buttons, or bottom content appears behind the phone native Android navigation bar, check these shared safe area layout components. The app must use bottom insets from `useSafeAreaInsets` and content padding that accounts for tabs, banners, and Android system navigation.
+
+## Install
 
 ```sh
-# Using npm
+npm install
+```
+
+## Run Android Debug
+
+```sh
 npm start
-
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+## Build Release
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+Use the release helper from the parent directory:
 
 ```sh
-bundle install
+python release.py --check-env
+python release.py --generate-key-only
+python release.py --skip-screenshots
 ```
 
-Then, and every time you update your native dependencies, run:
+The script detects Java, Android SDK, writes `android/local.properties`, prepares signing, builds APK and AAB, and copies release outputs to `releases/`. The AAB is the main Google Play upload artifact. Keep the APK for local testing.
+
+Back up the generated release keystore. If it is lost, future updates to the same Google Play app may not be possible.
+
+## Screenshot Capture
+
+Open an Android virtual device with the app running, then run:
 
 ```sh
-bundle exec pod install
+python release.py --screenshots-only
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+The script asks you to open each screen, then press Enter to capture. Screenshots are saved under `releases/screenshots`.
+
+## Google Play Notes
+
+- Package name: `com.oldalexhub.myperiodtracker`
+- App name: `My Period: Tracker`
+- Developer: `Old Alex Hub`
+- Category: Health and Fitness
+- Upload artifact: release AAB
+- Privacy policy required before release
+- Data Safety must disclose third-party advertising services
+- Do not claim medical accuracy, fertility prediction, contraception, diagnosis, or treatment
+
+## Troubleshooting
+
+If the build fails with `ANDROID_HOME is not set` or `SDK location not found`, run:
 
 ```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+python release.py --check-env
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+`release.py` attempts to detect the Android SDK from Android Studio, writes `android/local.properties`, and sets `ANDROID_HOME` and `ANDROID_SDK_ROOT` for the build process. If detection fails, install Android Studio and confirm the SDK exists under the normal Android SDK location.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+If local notifications do not appear on Android 13 or newer, grant notification permission in Android settings and reschedule reminders from the Reminders screen.
 
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+If ads do not load, confirm internet access, the AdMob app ID in `AndroidManifest.xml`, and the ad unit IDs in `src/ads/adConfig.ts`. The app remains usable when ads fail or the device is offline.

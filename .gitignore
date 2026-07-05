@@ -28,6 +28,9 @@ build/
 .idea
 .gradle
 local.properties
+keystore.properties
+android/keystore/
+releases/
 *.iml
 *.hprof
 .cxx/
@@ -40,6 +43,8 @@ local.properties
 node_modules/
 npm-debug.log
 yarn-error.log
+metro-server.log
+metro-server.err.log
 
 # fastlane
 #
@@ -73,3 +78,5 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+android/local.properties

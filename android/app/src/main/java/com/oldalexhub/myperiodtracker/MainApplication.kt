@@ -1,4 +1,4 @@
-package com.periodtracker
+package com.oldalexhub.myperiodtracker
 
 import android.app.Application
 import com.facebook.react.PackageList
